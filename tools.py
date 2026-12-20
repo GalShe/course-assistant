@@ -59,3 +59,81 @@ def get_upcoming_deadlines(days: int) -> list | str:
 
     except (OSError, ValueError):
         return "Error: Could not read upcoming deadlines."
+
+def add_course(name: str, lecturer: str, credits: int) -> str:
+    """Adds a new course to the courses list.
+    Use when the user wants to add a course."""
+    file_path = DATA_DIR / "courses.json"
+    try:
+        with open(file_path, "r", encoding="utf-8") as file:
+            courses = json.load(file)
+
+        new_course = {
+            "name": name,
+            "lecturer": lecturer,
+            "credits": credits,
+        }
+        courses.append(new_course)
+
+        with open(file_path, "w", encoding="utf-8") as file:
+            json.dump(courses, file, indent=2, ensure_ascii=False)
+
+        return f"Successfully added course '{name}'."
+
+    except (OSError, json.JSONDecodeError):
+        return "Error: Could not add course."
+
+
+def add_assignment(course_name: str, title: str, due_date: str, weight: float) -> str:
+    """Adds a new assignment to the assignments list.
+    due_date should be in ISO format (YYYY-MM-DD).
+    Use when the user wants to add an assignment."""
+    file_path = DATA_DIR / "assignments.json"
+    try:
+        date.fromisoformat(due_date)  # Validates the date format for get_upcoming_deadlines
+
+        with open(file_path, "r", encoding="utf-8") as file:
+            assignments = json.load(file)
+
+        new_assignment = {
+            "course": course_name,
+            "title": title,
+            "due": due_date,
+            "weight": weight,
+        }
+        assignments.append(new_assignment)
+
+        with open(file_path, "w", encoding="utf-8") as file:
+            json.dump(assignments, file, indent=2, ensure_ascii=False)
+
+        return f"Successfully added assignment '{title}' for '{course_name}'."
+
+    except ValueError:
+        return "Error: due_date must be in YYYY-MM-DD format."
+    except (OSError, json.JSONDecodeError):
+        return "Error: Could not add assignment."
+
+def add_note(course_name: str, note: str) -> str:
+    """Adds a note for a specific course.
+    Use when the user wants to save a note for a course."""
+    file_path = DATA_DIR / "notes.json"
+    try:
+        try:
+            with open(file_path, "r", encoding="utf-8") as file:
+                notes = json.load(file)
+        except FileNotFoundError:
+            notes = []
+
+        new_note = {
+            "course": course_name,
+            "note": note,
+        }
+        notes.append(new_note)
+
+        with open(file_path, "w", encoding="utf-8") as file:
+            json.dump(notes, file, indent=2, ensure_ascii=False)
+
+        return f"Successfully added note for '{course_name}'."
+
+    except (OSError, json.JSONDecodeError):
+        return "Error: Could not add note."
