@@ -6,7 +6,7 @@ from tools import get_today, get_courses, get_assignments
 load_dotenv()
 
 tools = [
-    {
+{
         "name": "get_today",
         "description": "Returns the current day's date. Use when the current date is needed.",
         "input_schema": {
@@ -15,7 +15,7 @@ tools = [
             "required": []
         }
     },
-    {
+{
         "name": "get_courses",
         "description": "Returns the list of courses. Use when the user wants to see their courses.",
         "input_schema": {
@@ -36,13 +36,14 @@ tools = [
         }
     }
 ]
-tools_impls = [
-    {
+
+
+tools_impls = {
         "get_today": get_today,
         "get_courses": get_courses,
         "get_assignments": get_assignments
-    }
-]
+}
+
 client = Anthropic()
 
 def run_with_tools(user_message: str) -> str:
