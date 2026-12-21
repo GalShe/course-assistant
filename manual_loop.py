@@ -56,6 +56,7 @@ def run_with_tools(user_message: str) -> str:
         )
 
         print(f"1- stop reason: {response.stop_reason}")
+        print(f"Input tokens: {response.usage.input_tokens}")
         if response.stop_reason == "end_turn":
             return "".join(block.text for block in response.content
                                       if block.type == "text")
@@ -75,4 +76,6 @@ def run_with_tools(user_message: str) -> str:
                 })
         messages.append({"role": "user", "content": tool_results})
 
-print(run_with_tools("what courses am i taking?"))
+
+#print(run_with_tools("what courses am i taking?"))
+print(run_with_tools("how many assignments do i have in all the courses?"))
