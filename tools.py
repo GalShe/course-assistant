@@ -71,6 +71,9 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
         with open(file_path, "r", encoding="utf-8") as file:
             courses = json.load(file)
 
+        if any(course["name"].strip().lower() == name.strip().lower() for course in courses):
+            return f"Course '{name}' already exists."
+
         new_course = {
             "name": name,
             "lecturer": lecturer,
@@ -94,6 +97,19 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: float) -
     file_path = DATA_DIR / "assignments.json"
     try:
         date.fromisoformat(due_date)  # Validates the date format for get_upcoming_deadlines
+
+        with open(DATA_DIR / "courses.json", "r", encoding="utf-8") as file:
+            courses = json.load(file)
+
+        matched_course = None
+
+        for c in courses:
+            if c["name"] == course_name:
+                matched_course = c["name"]
+                break
+
+        if matched_course is None:
+            return "Error: Course does not exist."
 
         with open(file_path, "r", encoding="utf-8") as file:
             assignments = json.load(file)

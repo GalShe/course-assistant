@@ -16,5 +16,17 @@
     "title": "Exercise 1",
     "due": "2027-01-20",
     "weight": 5.0
+  },
+  {
+    "course": "Operating Systems",
+    "title": "Exercise 1",
+    "due": "2025-01-20",
+    "weight": 5.0
+  },
+  {
+    "course": "Operating Systems",
+    "title": "Exercise 1",
+    "due": "2027-01-20",
+    "weight": 5.0
   }
 ]
