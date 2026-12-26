@@ -19,7 +19,12 @@ test_prompts = [
      "Add the Ethics course again",
      "Add an assignment called Exercise 1 to the Operating Systems course, due 20.1, weight 5",
      "What assignments are due in the next month?"
+     "What are the assignments in the AI-Driven Programming course?",
+     "And when is the first one due?"
 ]
+
+
+
 for prompt_text in test_prompts:
     print(f"\nUser: {prompt_text}")
     result = agent.invoke({"messages": [{"role": "user","content": prompt_text}]})
