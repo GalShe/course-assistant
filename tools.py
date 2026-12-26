@@ -9,7 +9,7 @@ DATA_DIR = Path(__file__).parent / "data"
 
 @tool
 def get_today() -> str:
-    """returns current day date , use when the current date is needed."""
+    """Returns today's date. Use when you need the current date to understand a date the user mentioned."""
     return str(date.today())
 
 @tool
