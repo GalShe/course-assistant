@@ -30,6 +30,19 @@ def get_assignments(course_name: str) -> list | str:
     """Returns assignments for a specific course.
     Use when the user asks about course assignments."""
     try:
+        with open(DATA_DIR / "courses.json", "r", encoding="utf-8") as file:
+            courses = json.load(file)
+
+        matched_course = None
+
+        for c in courses:
+            if c["name"] == course_name:
+                matched_course = c["name"]
+                break
+
+        if matched_course is None:
+            return "Error: Course does not exist."
+
         with open(DATA_DIR / "assignments.json", "r", encoding="utf-8") as file:
             assignments = json.load(file)
         result = []
