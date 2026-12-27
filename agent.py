@@ -1,6 +1,8 @@
 from langchain.agents import create_agent
 from tools import get_today, get_courses, get_assignments, get_upcoming_deadlines, add_course, add_assignment, add_note
-
+import asyncio
+from mcp import ClientSession
+from mcp.client.streamable_http import streamable_http_client
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -25,14 +27,35 @@ test_prompts = [
 
 
 
-for prompt_text in test_prompts:
-    print(f"\nUser: {prompt_text}")
-    result = agent.invoke({"messages": [{"role": "user","content": prompt_text}]})
+# for prompt_text in test_prompts:
+#     print(f"\nUser: {prompt_text}")
+#     result = agent.invoke({"messages": [{"role": "user","content": prompt_text}]})
+#
+#     for message in result["messages"]:
+#         if message.type == "ai":
+#             for tool_call in message.tool_calls:
+#                 print(tool_call["name"])
+#
+#
+#     print(f"LLM:{result['messages'][-1].content}")
 
-    for message in result["messages"]:
-        if message.type == "ai":
-            for tool_call in message.tool_calls:
-                print(tool_call["name"])
+
+def print_available_tools(tools):
+    print(tools)
+    for tool in tools:
+        print("----------")
+        print(f'name: {tool.name}')
+        print(f'description: {tool.description}')
+        print(f'schema: {tool.input_schema}')
 
 
-    print(f"LLM:{result['messages'][-1].content}")
+async def discover_mcp_tools():
+    async with streamable_http_client("http://localhost:8001/mcp") as (r, w):
+        async with ClientSession(r, w) as session:
+            await session.initialize()
+            mcp_tools = (await session.list_tools()).tools
+            print_available_tools(mcp_tools)
+
+
+if __name__ == "__main__":
+    asyncio.run(discover_mcp_tools())

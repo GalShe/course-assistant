@@ -1,18 +1,21 @@
 
 import json
 from langchain_core.tools import tool
+from mcp.server import MCPServer
 
 from pathlib import Path
 from datetime import date, timedelta
 
 DATA_DIR = Path(__file__).parent / "data"
 
-@tool
+mcp = MCPServer("course-assistant")
+
+@mcp.tool()
 def get_today() -> str:
     """Returns today's date. Use when you need the current date to understand a date the user mentioned."""
     return str(date.today())
 
-@tool
+@mcp.tool()
 def get_courses() -> list | str:
     """Returns the list of courses. Use when the user wants to see their courses."""
     try:
@@ -25,7 +28,7 @@ def get_courses() -> list | str:
 
 
 
-@tool
+@mcp.tool()
 def get_assignments(course_name: str) -> list | str:
     """Returns assignments for a specific course.
     Use when the user asks about course assignments."""
@@ -55,7 +58,7 @@ def get_assignments(course_name: str) -> list | str:
         return "Error: Could not read assignments."
 
 
-@tool
+@mcp.tool()
 def get_upcoming_deadlines(days: int) -> list | str:
     """Returns assignments due within the given number of days.
     Use when the user asks about upcoming deadlines."""
@@ -75,7 +78,7 @@ def get_upcoming_deadlines(days: int) -> list | str:
 
     except (OSError, ValueError):
         return "Error: Could not read upcoming deadlines."
-@tool
+@mcp.tool()
 def add_course(name: str, lecturer: str, credits: int) -> str:
     """Adds a new course to the courses list.
     Use when the user wants to add a course."""
@@ -102,7 +105,7 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
     except (OSError, json.JSONDecodeError):
         return "Error: Could not add course."
 
-@tool
+@mcp.tool()
 def add_assignment(course_name: str, title: str, due_date: str, weight: float) -> str:
     """Adds a new assignment to the assignments list.
     due_date should be in ISO format (YYYY-MM-DD).
@@ -144,7 +147,7 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: float) -
         return "Error: due_date must be in YYYY-MM-DD format."
     except (OSError, json.JSONDecodeError):
         return "Error: Could not add assignment."
-@tool
+@mcp.tool()
 def add_note(course_name: str, note: str) -> str:
     """Adds a note for a specific course.
     Use when the user wants to save a note for a course."""
@@ -170,3 +173,7 @@ def add_note(course_name: str, note: str) -> str:
 
     except (OSError, json.JSONDecodeError):
         return "Error: Could not add note."
+
+
+if __name__ == "__main__":
+    mcp.run(transport='streamable-http', host='localhost', port=8001)  # MCP2
