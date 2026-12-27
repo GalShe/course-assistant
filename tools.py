@@ -174,6 +174,13 @@ def add_note(course_name: str, note: str) -> str:
     except (OSError, json.JSONDecodeError):
         return "Error: Could not add note."
 
+#http example
+# if __name__ == "__main__":
+#     mcp.run(transport="streamable-http")
 
+#stdio example
 if __name__ == "__main__":
-    mcp.run(transport="streamable-http")
+    mcp.run(transport='stdio')
+    '''transport = sys.argv[1] if len(sys.argv) > 1 else 'streamable-http'
+    print(transport)
+    mcp.run(transport=transport)'''

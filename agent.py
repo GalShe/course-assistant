@@ -2,6 +2,7 @@ from anthropic import Anthropic
 from langchain.agents import create_agent
 from tools import get_today, get_courses, get_assignments, get_upcoming_deadlines, add_course, add_assignment, add_note
 import asyncio
+import sys
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from langchain_mcp_adapters.client import MultiServerMCPClient
@@ -9,6 +10,7 @@ from langchain_anthropic import ChatAnthropic
 from dotenv import load_dotenv
 
 load_dotenv()
+SERVER_SCRIPT = "tools.py"
 
 # agent = create_agent(
 #     model="claude-haiku-4-5-20251001",
@@ -117,21 +119,40 @@ load_dotenv()
 # if __name__ == "__main__":
 #     asyncio.run(run_with_mcp("what are the upcoming deadlines for the next month?"))
 
+# async def run_with_mcp(user_message: str):
+#     client = MultiServerMCPClient(
+#     {
+#         "course-assistant": {
+#             "url": "http://localhost:8001/mcp",
+#             "transport": "streamable_http",
+#         }
+#     }
+#     )
+#
+#     tools = await client.get_tools()
+#     model = ChatAnthropic(model="claude-sonnet-4-6")
+#     agent = create_agent(model, tools)
+#
+#
+#
+#     print(f"User: {user_message}\n")
+#     response = await agent.ainvoke({"messages": user_message})
+#     print(f"\nLLM: {response['messages'][-1].content}")
 async def run_with_mcp(user_message: str):
     client = MultiServerMCPClient(
-    {
-        "course-assistant": {
-            "url": "http://localhost:8001/mcp",
-            "transport": "streamable_http",
+         {
+            "course-assistant": {
+                "command": sys.executable,
+                "args": [SERVER_SCRIPT, "stdio"],
+                "transport": "stdio",
+            }
         }
-    }
     )
 
     tools = await client.get_tools()
+
     model = ChatAnthropic(model="claude-sonnet-4-6")
     agent = create_agent(model, tools)
-
-
 
     print(f"User: {user_message}\n")
     response = await agent.ainvoke({"messages": user_message})
