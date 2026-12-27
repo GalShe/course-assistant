@@ -2,4 +2,4 @@ anthropic
 langchain
 langchain-anthropic
 python-dotenv
-langchain-mcp-adapters
+langchain_mcp_adapters.client

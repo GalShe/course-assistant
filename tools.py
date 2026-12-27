@@ -1,14 +1,14 @@
 
 import json
 from langchain_core.tools import tool
-from mcp.server import MCPServer
+from mcp.server.fastmcp import FastMCP #compatible with langchain_mcp_adapters.client
 
 from pathlib import Path
 from datetime import date, timedelta
 
 DATA_DIR = Path(__file__).parent / "data"
 
-mcp = MCPServer("course-assistant")
+mcp = FastMCP("course-assistant", host="localhost", port=8001)
 
 @mcp.tool()
 def get_today() -> str:
@@ -176,4 +176,4 @@ def add_note(course_name: str, note: str) -> str:
 
 
 if __name__ == "__main__":
-    mcp.run(transport='streamable-http', host='localhost', port=8001)  # MCP2
+    mcp.run(transport="streamable-http")
