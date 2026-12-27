@@ -1,9 +1,9 @@
 {
   "mcpServers": {
     "course-assistant": {
-      "command": "C:\\Users\\shoni\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "command": "python",
       "args": [
-        "C:\\Users\\shoni\\afeka\\LLM based development\\course-assistant\\tools.py"
+        "tools.py"
       ]
     }
   }
