@@ -1,19 +1,19 @@
-
 import json
-from langchain_core.tools import tool
-from mcp.server.fastmcp import FastMCP #compatible with langchain_mcp_adapters.client
+from mcp.server import MCPServer
 
 from pathlib import Path
 from datetime import date, timedelta
 
 DATA_DIR = Path(__file__).parent / "data"
 
-mcp = FastMCP("course-assistant", host="localhost", port=8001)
+mcp = MCPServer("course-assistant")
+
 
 @mcp.tool()
 def get_today() -> str:
     """Returns today's date. Use when you need the current date to understand a date the user mentioned."""
     return str(date.today())
+
 
 @mcp.tool()
 def get_courses() -> list | str:
@@ -24,8 +24,6 @@ def get_courses() -> list | str:
 
     except (OSError, json.JSONDecodeError):
         return "Error: Could not read courses."
-
-
 
 
 @mcp.tool()
@@ -78,6 +76,8 @@ def get_upcoming_deadlines(days: int) -> list | str:
 
     except (OSError, ValueError):
         return "Error: Could not read upcoming deadlines."
+
+
 @mcp.tool()
 def add_course(name: str, lecturer: str, credits: int) -> str:
     """Adds a new course to the courses list.
@@ -104,6 +104,7 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
 
     except (OSError, json.JSONDecodeError):
         return "Error: Could not add course."
+
 
 @mcp.tool()
 def add_assignment(course_name: str, title: str, due_date: str, weight: float) -> str:
@@ -147,6 +148,8 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: float) -
         return "Error: due_date must be in YYYY-MM-DD format."
     except (OSError, json.JSONDecodeError):
         return "Error: Could not add assignment."
+
+
 @mcp.tool()
 def add_note(course_name: str, note: str) -> str:
     """Adds a note for a specific course.
@@ -158,7 +161,6 @@ def add_note(course_name: str, note: str) -> str:
                 notes = json.load(file)
         except FileNotFoundError:
             notes = []
-
 
         new_note = {
             "course": course_name,
@@ -174,13 +176,6 @@ def add_note(course_name: str, note: str) -> str:
     except (OSError, json.JSONDecodeError):
         return "Error: Could not add note."
 
-#http example
-# if __name__ == "__main__":
-#     mcp.run(transport="streamable-http")
 
-#stdio example
 if __name__ == "__main__":
-    mcp.run(transport='stdio')
-    '''transport = sys.argv[1] if len(sys.argv) > 1 else 'streamable-http'
-    print(transport)
-    mcp.run(transport=transport)'''
+    mcp.run(transport="streamable-http", host="localhost", port=8001)

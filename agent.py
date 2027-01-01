@@ -1,16 +1,13 @@
-from anthropic import Anthropic
 from langchain.agents import create_agent
-from tools import get_today, get_courses, get_assignments, get_upcoming_deadlines, add_course, add_assignment, add_note
 import asyncio
 import sys
-from mcp import ClientSession
-from mcp.client.streamable_http import streamable_http_client
+
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain_anthropic import ChatAnthropic
 from dotenv import load_dotenv
 
 load_dotenv()
-SERVER_SCRIPT = "tools.py"
+SERVER_SCRIPT = "mcp_server.py"
 
 # agent = create_agent(
 #     model="claude-haiku-4-5-20251001",
@@ -42,26 +39,7 @@ SERVER_SCRIPT = "tools.py"
 #     print(f"LLM:{result['messages'][-1].content}")
 
 
-# def print_available_tools(tools):
-#     print(tools)
-#     for tool in tools:
-#         print("----------")
-#         print(f'name: {tool.name}')
-#         print(f'description: {tool.description}')
-#         print(f'schema: {tool.input_schema}')
-#
-#
-# async def discover_mcp_tools():
-#     async with streamable_http_client("http://localhost:8001/mcp") as (r, w):
-#         async with ClientSession(r, w) as session:
-#             await session.initialize()
-#             mcp_tools = (await session.list_tools()).tools
-#             print_available_tools(mcp_tools)
-#
-#
-# if __name__ == "__main__":
-#     asyncio.run(discover_mcp_tools())
-# client = Anthropic()
+
 #
 # async def run_with_mcp(user_message: str):
 #     async with streamable_http_client("http://localhost:8001/mcp") as (r, w):
@@ -138,6 +116,8 @@ SERVER_SCRIPT = "tools.py"
 #     print(f"User: {user_message}\n")
 #     response = await agent.ainvoke({"messages": user_message})
 #     print(f"\nLLM: {response['messages'][-1].content}")
+
+
 async def run_with_mcp(user_message: str):
     client = MultiServerMCPClient(
          {
