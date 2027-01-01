@@ -41,24 +41,28 @@ test_prompts = [
 #     print(f"LLM:{result['messages'][-1].content}")
 
 
-async def run_with_mcp(user_message: str):
+async def run_with_mcp():
     async with MCPAdapter("http://localhost:8001/mcp") as adapter:
         tools = await adapter.list_tools()
 
-    model = ChatAnthropic(model="claude-sonnet-4-6")
-    agent = create_agent(
-        model=model,
-        tools=tools,
-        system_prompt="You are a helpful course assistant, use the tools to answer any questions, do not add a course that already exists, do not add an assignment to a course that doesnt exist"
-    )
+        model = ChatAnthropic(model="claude-sonnet-4-6")
+        agent = create_agent(
+            model=model,
+            tools=tools,
+            system_prompt="You are a helpful course assistant, use the tools to answer any questions, do not add a course that already exists, do not add an assignment to a course that doesnt exist"
+        )
 
-    print(f"User: {user_message}\n")
-    response = await agent.ainvoke({"messages": user_message})
-    for message in response["messages"]:
-        if message.type == "ai":
-            for tool_call in message.tool_calls:
-                print(tool_call["name"])
-    print(f"\nLLM: {response['messages'][-1].content}")
+        messages = []
+        while True:
+            user_message = input("User: ")
+            if user_message == "exit":
+                break
+            messages.append({"role": "user", "content": user_message})
+            print(f"Messages sent: {len(messages)}")
+            response = await agent.ainvoke({"messages": messages})
+            messages = response["messages"]
+
+            print(f"\nLLM: {response['messages'][-1].content}")
 
 
 # async def run_with_mcp(user_message: str):
@@ -81,10 +85,5 @@ async def run_with_mcp(user_message: str):
 #     response = await agent.ainvoke({"messages": user_message})
 #     print(f"\nLLM: {response['messages'][-1].content}")
 
-async def main():
-    for prompt_text in test_prompts:
-        await run_with_mcp(prompt_text)
-
-
 if __name__ == "__main__":
-    asyncio.run(main())
+    asyncio.run(run_with_mcp())
