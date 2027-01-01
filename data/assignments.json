@@ -10,5 +10,11 @@
     "title": "Homework 1",
     "due": "2027-01-15",
     "weight": 10.0
+  },
+  {
+    "course": "Introduction to Python",
+    "title": "Homework 1",
+    "due": "2027-01-15",
+    "weight": 10.0
   }
 ]

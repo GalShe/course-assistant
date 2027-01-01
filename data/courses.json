@@ -13,5 +13,10 @@
     "name": "Ethics",
     "lecturer": "Dr. David Shtetter",
     "credits": 2
+  },
+  {
+    "name": "Introduction to Python",
+    "lecturer": "Dr. David Shtetter",
+    "credits": 5
   }
 ]

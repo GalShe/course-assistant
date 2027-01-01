@@ -1,9 +1,11 @@
-from langchain.agents import create_agent
+
 import asyncio
 import sys
 
-from langchain_mcp_adapters.client import MultiServerMCPClient
+from langchain.mcp import MCPAdapter
+#from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain_anthropic import ChatAnthropic
+from langchain.agents import create_agent
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -15,17 +17,17 @@ SERVER_SCRIPT = "mcp_server.py"
 #     system_prompt="You are a helpful course assistant, use the tools to answer any questions, do not add a course that already exists, do not add an assignment to a course that doesnt exist"
 #
 # )
-#
-# test_prompts = [
-#      "What courses am I taking?",
-#      "Add the Ethics course, lecturer Dr. David Shtetter, 2 credits",
-#      "Add an assignment called Homework 1 to the Ethics course, due 15.1, weight 10",
-#      "Add the Ethics course again",
-#      "Add an assignment called Exercise 1 to the Operating Systems course, due 20.1, weight 5",
-#      "What assignments are due in the next month?",
-#      "What are the assignments in the AI-Driven Programming course?",
-#      "And when is the first one due?"
-# ]
+
+test_prompts = [
+     "What courses am I taking?",
+     "Add the Introduction to Python course, lecturer Dr. David Shtetter, 5 credits",
+     "Add an assignment called Homework 1 to the Introduction to Python course, due 15.1, weight 10",
+     "Add the Introduction to Python course again",
+     "Add an assignment called Exercise 1 to the Operating Systems course, due 20.1, weight 5",
+     "What assignments are due in the next month?",
+     # "What are the assignments in the AI-Driven Programming course?",
+     # "And when is the first one due?"
+]
 # for prompt_text in test_prompts:
 #     print(f"\nUser: {prompt_text}")
 #     result = agent.invoke({"messages": [{"role": "user","content": prompt_text}]})
@@ -39,50 +41,50 @@ SERVER_SCRIPT = "mcp_server.py"
 #     print(f"LLM:{result['messages'][-1].content}")
 
 
+async def run_with_mcp(user_message: str):
+    async with MCPAdapter("http://localhost:8001/mcp") as adapter:
+        tools = await adapter.list_tools()
 
+    model = ChatAnthropic(model="claude-sonnet-4-6")
+    agent = create_agent(
+        model=model,
+        tools=tools,
+        system_prompt="You are a helpful course assistant, use the tools to answer any questions, do not add a course that already exists, do not add an assignment to a course that doesnt exist"
+    )
+
+    print(f"User: {user_message}\n")
+    response = await agent.ainvoke({"messages": user_message})
+    for message in response["messages"]:
+        if message.type == "ai":
+            for tool_call in message.tool_calls:
+                print(tool_call["name"])
+    print(f"\nLLM: {response['messages'][-1].content}")
 
 
 # async def run_with_mcp(user_message: str):
 #     client = MultiServerMCPClient(
-#     {
-#         "course-assistant": {
-#             "url": "http://localhost:8001/mcp",
-#             "transport": "streamable_http",
+#          {
+#             "course-assistant": {
+#                 "command": sys.executable,
+#                 "args": [SERVER_SCRIPT, "stdio"],
+#                 "transport": "stdio",
+#             }
 #         }
-#     }
 #     )
 #
 #     tools = await client.get_tools()
+#
 #     model = ChatAnthropic(model="claude-sonnet-4-6")
 #     agent = create_agent(model, tools)
-#
-#
 #
 #     print(f"User: {user_message}\n")
 #     response = await agent.ainvoke({"messages": user_message})
 #     print(f"\nLLM: {response['messages'][-1].content}")
 
-
-async def run_with_mcp(user_message: str):
-    client = MultiServerMCPClient(
-         {
-            "course-assistant": {
-                "command": sys.executable,
-                "args": [SERVER_SCRIPT, "stdio"],
-                "transport": "stdio",
-            }
-        }
-    )
-
-    tools = await client.get_tools()
-
-    model = ChatAnthropic(model="claude-sonnet-4-6")
-    agent = create_agent(model, tools)
-
-    print(f"User: {user_message}\n")
-    response = await agent.ainvoke({"messages": user_message})
-    print(f"\nLLM: {response['messages'][-1].content}")
+async def main():
+    for prompt_text in test_prompts:
+        await run_with_mcp(prompt_text)
 
 
 if __name__ == "__main__":
-    asyncio.run(run_with_mcp("what are the upcoming deadlines for the next month?"))
+    asyncio.run(main())
