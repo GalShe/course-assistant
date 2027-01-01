@@ -1,4 +1,5 @@
 import json
+import sys
 from mcp.server import MCPServer
 
 from pathlib import Path
@@ -177,5 +178,11 @@ def add_note(course_name: str, note: str) -> str:
         return "Error: Could not add note."
 
 
+
 if __name__ == "__main__":
-    mcp.run(transport="streamable-http", host="localhost", port=8001)
+    if len(sys.argv) > 1:
+        transport = sys.argv[1]
+    else:
+        transport = "streamable-http"
+
+    mcp.run(transport=transport, host="localhost", port=8001)

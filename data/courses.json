@@ -18,5 +18,10 @@
     "name": "Introduction to Python",
     "lecturer": "Dr. David Shtetter",
     "credits": 5
+  },
+  {
+    "name": "Object-Oriented Programming",
+    "lecturer": "Keren Kalif",
+    "credits": 3
   }
 ]
